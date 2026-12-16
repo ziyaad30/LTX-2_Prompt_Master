@@ -23,6 +23,15 @@ class PromptArchitectTests(unittest.TestCase):
         result = create_prompt(object(), "A candle flickers", 6)
         self.assertEqual(result["prompt"], SIMPLE)
 
+    @patch("engine.prompt_architect.generate", side_effect=[
+        "A woman is framed from a low angle. Her camera rises, she speaks, then laughs.",
+        "A woman is framed from a low angle.\\n\\n[00:00 – 00:03] The camera tracks upward. [00:03 – 00:05] She speaks. [00:05 – 00:06] She laughs."
+    ])
+    def test_retries_untimestamped_multiple_events(self, generate_mock):
+        result = create_prompt(object(), "A woman. The camera rises, she speaks, then laughs.", 6)
+        self.assertIn("[00:00 – 00:03]", result["prompt"])
+        self.assertEqual(generate_mock.call_count, 2)
+
     @patch("engine.prompt_architect.generate", return_value=TIMED_EARLY_FINISH)
     def test_timeline_may_finish_before_duration_without_filler(self, _generate):
         result = create_prompt(object(), "A woman enters and pauses", 8)
