@@ -6,7 +6,7 @@ from engine.prompt_architect import create_prompt
 
 SIMPLE = "Initial visual reference: A candle stands in a dark room, its wick lit and flame visible."
 TIMED_EARLY_FINISH = (
-    "Initial visual reference: A woman stands just outside a doorway.\\n\\n"
+    "Initial visual reference: A woman stands just outside a doorway.\n\n"
     "[00:00 – 00:03] She walks through the doorway. "
     "[00:03 – 00:05] She pauses and looks toward the window."
 )
@@ -38,7 +38,7 @@ class PromptArchitectTests(unittest.TestCase):
         result = create_prompt(object(), "A static room", 6, image_path="ref.png")
         self.assertEqual(result["prompt"], "Initial visual reference: A room.")
 
-    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:07] Action.")
+    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: A person stands in a room.\\n\\n[00:00 – 00:07] Action.")
     def test_rejects_timestamp_beyond_duration(self, _generate):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Action", 6)
@@ -48,7 +48,7 @@ class PromptArchitectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Action", 2)
 
-    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:03] First. [00:02 – 00:04] Second.")
+    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: Two people face each other.\\n\\n[00:00 – 00:03] First. [00:02 – 00:04] Second.")
     def test_rejects_overlapping_intervals(self, _generate):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Two events", 4)
