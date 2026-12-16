@@ -1,14 +1,14 @@
 import re
 from dataclasses import dataclass
 
-STAMP = re.compile(r"\[(\d{2}:\d{2}|\d{2}:\d{2}:\d{2})\s+–\s+(\d{2}:\d{2}|\d{2}:\d{2}:\d{2})\]")
+STAMP = re.compile(r"\[(\d{2}:\d{2}:\d{2}|\d{2}:\d{2})\s+–\s+(\d{2}:\d{2}:\d{2}|\d{2}:\d{2})\]")
 
 
 @dataclass(frozen=True)
 class Segment:
     start: int
     end: int
-    heading: str
+    description: str
 
 
 def to_seconds(value: str) -> int:
@@ -26,49 +26,38 @@ def to_seconds(value: str) -> int:
     raise ValueError("Invalid timestamp.")
 
 
-def format_time(seconds: int, long: bool) -> str:
-    h, rem = divmod(seconds, 3600)
-    m, s = divmod(rem, 60)
-    return f"{h:02d}:{m:02d}:{s:02d}" if long else f"{seconds // 60:02d}:{s:02d}"
-
-
-def format_range(start: int, end: int, duration: int) -> str:
-    long = duration >= 3600
-    return f"[{format_time(start, long)} – {format_time(end, long)}]"
-
-
-def validate_timeline(text: str, duration_seconds: int) -> list[Segment]:
-    if duration_seconds <= 0:
-        raise ValueError("Duration must be greater than zero.")
+def validate_timeline(text: str, duration_seconds: int | None = None) -> list[Segment]:
+    """Validate timestamped events when present; simple continuous prompts need no timeline."""
     matches = list(STAMP.finditer(text))
     if not matches:
-        raise ValueError("No timestamped actions were generated.")
+        return []
+
     segments = []
     for index, match in enumerate(matches):
-        start, end = map(to_seconds, match.groups())
+        start_text, end_text = match.groups()
+        start, end = to_seconds(start_text), to_seconds(end_text)
         if end <= start:
             raise ValueError("Timeline intervals must have positive duration.")
-        if end > duration_seconds:
+        if duration_seconds is not None and end > duration_seconds:
             raise ValueError("Timeline exceeds requested duration.")
+        if (start >= 3600 or end >= 3600) and (len(start_text) != 8 or len(end_text) != 8):
+            raise ValueError("Use HH:MM:SS when the timeline reaches one hour or longer.")
         next_start = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        description = text[match.end():next_start].strip(" ,;.")
+        description = text[match.end():next_start].strip(" \n\t,;.")
         if not description:
-            raise ValueError("Every timestamp must be followed by an action description.")
+            raise ValueError("Every timestamp must be followed by an event description.")
         segments.append(Segment(start, end, description))
+
     if segments[0].start != 0:
-        raise ValueError("Timeline must begin at zero.")
+        raise ValueError("The first timestamped event must normally begin at 00:00.")
     for previous, current in zip(segments, segments[1:]):
         if current.start < previous.start:
-            raise ValueError("Timeline intervals are out of chronological order.")
+            raise ValueError("Timeline intervals are not chronological.")
         if current.start < previous.end:
             raise ValueError("Timeline intervals overlap.")
-        if current.start != previous.end:
-            raise ValueError("Timeline contains an unexplained gap.")
-    if segments[-1].end != duration_seconds:
-        raise ValueError("Timeline must cover the requested duration exactly.")
     return segments
 
 
 def extract_timeline(text: str) -> str:
     first = STAMP.search(text)
-    return text[first.start():].strip() if first else ""
+    return text[first.start():] if first else ""
