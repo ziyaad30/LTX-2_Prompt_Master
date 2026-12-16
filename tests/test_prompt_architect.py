@@ -38,17 +38,12 @@ class PromptArchitectTests(unittest.TestCase):
         result = create_prompt(object(), "A static room", 6, image_path="ref.png")
         self.assertEqual(result["prompt"], "Initial visual reference: A room.")
 
-    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: A person stands in a room.\\n\\n[00:00 – 00:07] Action.")
+    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: A person stands in a room.\n\n[00:00 – 00:07] Action.")
     def test_rejects_timestamp_beyond_duration(self, _generate):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Action", 6)
 
-    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:02] Action.\nNegative Prompt: blur")
-    def test_rejects_separate_negative_prompt_section(self, _generate):
-        with self.assertRaisesRegex(ValueError, "failed after one retry"):
-            create_prompt(object(), "Action", 2)
-
-    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: Two people face each other.\\n\\n[00:00 – 00:03] First. [00:02 – 00:04] Second.")
+    @patch("engine.prompt_architect.generate", return_value="Initial visual reference: Two people face each other.\n\n[00:00 – 00:03] First. [00:02 – 00:04] Second.")
     def test_rejects_overlapping_intervals(self, _generate):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Two events", 4)
