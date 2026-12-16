@@ -22,7 +22,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Open `http://127.0.0.1:7860`, load the configured local model, enter a video idea, optionally attach an image and optionally set a duration.
+Open `http://127.0.0.1:7888`, load the configured local model, enter a video idea, optionally attach an image and optionally set a duration.
 
 ## Tests
 
