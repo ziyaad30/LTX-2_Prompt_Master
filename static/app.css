@@ -4,3 +4,6 @@
 
 /* Honour the HTML hidden attribute even on elements with explicit display styles. */
 [hidden]{display:none!important}
+
+/* Reference image preview: preserve the full image at any aspect ratio. */
+.upload-wrap{position:relative;width:100%}.upload-zone.has-image{height:260px;padding:12px;gap:6px}.upload-zone.has-image img{display:block;width:100%;height:218px;max-width:100%;max-height:218px;object-fit:contain;margin:0}.upload-zone.has-image #imageName{max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}.remove-image{position:absolute;z-index:2;top:9px;right:9px;width:28px;height:28px;padding:0;border:1px solid #58718d;border-radius:50%;background:#101a27eF;color:#f2f6fb;font:20px/1 'DM Sans';cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0008}.remove-image:hover{background:#9d3546;border-color:#d87582}.remove-image[hidden]{display:none!important}
