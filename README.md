@@ -4,10 +4,10 @@ A local Flask interface for turning a user's original idea and optional referenc
 
 ## Prompt behaviour
 
-- Every output begins with an untimestamped **Initial visual reference**, with or without an uploaded image.
+- Every output begins with an untimestamped **Untimestamped opening visual description**, with or without an uploaded image.
 - With an image, that opening description accurately describes the visible image.
 - Without an image, it describes only the opening visual state supported by the user's written prompt.
-- The initial reference is context, never a timed event.
+- The opening visual description is context, never a timed event, and has no heading.
 - Uses timestamped events for multiple distinct developments; simple continuous actions and static scenes remain untimestamped.
 - Calculates event timing from the action and dialogue rather than dividing the duration into equal blocks.
 - An optional user-specified duration is a hard upper limit. A sequence may naturally finish earlier; it is never padded with invented events.
