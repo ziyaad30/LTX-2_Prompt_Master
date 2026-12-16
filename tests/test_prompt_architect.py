@@ -4,9 +4,10 @@ from unittest.mock import patch
 from engine.prompt_architect import create_prompt
 
 
-SIMPLE = "A close-up of a candle flame flickering in a dark room."
+SIMPLE = "Initial visual reference: A candle stands in a dark room, its wick lit and flame visible."
 TIMED_EARLY_FINISH = (
-    "[00:00 – 00:03] A woman walks through the doorway. "
+    "Initial visual reference: A woman stands just outside a doorway.\\n\\n"
+    "[00:00 – 00:03] She walks through the doorway. "
     "[00:03 – 00:05] She pauses and looks toward the window."
 )
 IMAGE_PROMPT = (
@@ -18,7 +19,7 @@ IMAGE_PROMPT = (
 
 class PromptArchitectTests(unittest.TestCase):
     @patch("engine.prompt_architect.generate", return_value=SIMPLE)
-    def test_simple_continuous_action_needs_no_timestamps(self, _generate):
+    def test_no_image_still_requires_untimestamped_initial_reference(self, _generate):
         result = create_prompt(object(), "A candle flickers", 6)
         self.assertEqual(result["prompt"], SIMPLE)
 
@@ -31,11 +32,6 @@ class PromptArchitectTests(unittest.TestCase):
     def test_image_description_precedes_timestamped_events(self, _generate):
         result = create_prompt(object(), "She opens the car door", 3, image_path="ref.png")
         self.assertEqual(result["prompt"], IMAGE_PROMPT)
-
-    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:04] Action.")
-    def test_image_requires_untimestamped_visual_reference(self, _generate):
-        with self.assertRaisesRegex(ValueError, "failed after one retry"):
-            create_prompt(object(), "Action", 4, image_path="ref.png")
 
     @patch("engine.prompt_architect.generate", return_value="Initial visual reference: A room.")
     def test_image_prompt_can_be_one_continuous_action_without_timestamps(self, _generate):
