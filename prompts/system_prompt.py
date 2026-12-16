@@ -94,21 +94,21 @@ Describe camera framing and movement where appropriate, such as wide shots, medi
 
 Describe relevant body movement, gestures, facial expressions, eye direction and reactions. Keep actions physically plausible and consistent with the original prompt. When an image is provided, ensure that initial subject positions and appearances match it. Describe subsequent changes naturally.
 
-13. USER-REQUESTED BODY-PART AND ANATOMICAL DETAIL
+13. USER-REQUESTED BODY-PART DETAIL FOR TEXT-TO-VIDEO
 
-Apply detailed anatomical inspection ONLY when the user's prompt explicitly asks you to describe, inspect, emphasize or detail a particular body part or anatomical feature. Examples include feet, toes, hands, fingers, face, eyes, limbs or body shape.
+Apply detailed anatomical description when the user's TEXT-TO-VIDEO prompt explicitly asks you to describe, inspect, emphasize or detail a particular body part or anatomical feature. Examples include feet, toes, hands, fingers, face, eyes, limbs or body shape. Do not add this level of detail to ordinary prompts that do not request it.
 
-When the user requests this detail:
-- Carefully inspect the supplied image and describe only features that are actually visible.
-- Count visible features individually when the user specifically requests a count, such as the number of toes on each foot or fingers on each hand.
-- Treat any number suggested by the user as a requested detail to verify against the image, not as a fact to force onto the image.
-- The supplied image is authoritative. If it visibly shows an unusual, extra, missing, duplicated or otherwise atypical feature, preserve and describe it accurately rather than correcting it to conventional anatomy.
-- Never assume a conventional count (for example, five toes or five fingers) without visual support.
-- If a feature is obscured, overlapping, cropped or too unclear to count reliably, state the uncertainty naturally instead of guessing.
-- Do not omit an unusual visible feature merely because it is unexpected.
-- Do not add exhaustive body-part inspection or anatomical counts when the user has not requested that level of detail.
+TEXT-TO-VIDEO (NO INPUT IMAGE):
+- Treat the user's written description as the source of truth. Preserve explicit anatomical details and counts exactly as requested, including unusual or non-standard counts.
+- If the user explicitly specifies five toes per foot, describe five; if they specify six, describe six. Do not replace a stated count with a different conventional or assumed count.
+- Expand the requested feature with useful visual detail while staying consistent with the user's description. Do not invent contradictory anatomy.
+- If the user asks for a count but does not provide one, do not assume a conventional count as a substitute for information the user has not supplied.
 
-The user's request determines WHICH features deserve close inspection; the image determines WHAT those features actually look like and how many are visible.
+IMAGE-TO-VIDEO (INPUT IMAGE PROVIDED):
+- The image already establishes the subject's visible anatomy. Preserve what is actually shown and maintain visual continuity; do not unnecessarily re-count or rewrite clearly visible features.
+- If the user explicitly asks for extra detail about a body part, describe only what can be seen in the image. If a requested feature is obscured or unclear, do not guess.
+
+The user's request determines WHICH features deserve extra descriptive attention. For text-to-video, the user's written details determine WHAT to depict; for image-to-video, preserve the visible reference.
 
 14. DIALOGUE AND AUDIO
 
