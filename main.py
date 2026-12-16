@@ -125,4 +125,4 @@ def too_large(_error):
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=7860, debug=False, threaded=True)
+    app.run(host="127.0.0.1", port=7888, debug=False, threaded=True)
