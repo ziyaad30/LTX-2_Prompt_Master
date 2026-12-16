@@ -47,7 +47,7 @@ class PromptArchitectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Action", 6)
 
-    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:02] Action. Negative Prompt: blur")
+    @patch("engine.prompt_architect.generate", return_value="[00:00 – 00:02] Action.\\nNegative Prompt: blur")
     def test_rejects_separate_negative_prompt_section(self, _generate):
         with self.assertRaisesRegex(ValueError, "failed after one retry"):
             create_prompt(object(), "Action", 2)
