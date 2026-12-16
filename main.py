@@ -14,13 +14,16 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 ALLOWED = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 _model = None
 
+
 @app.get("/")
 def index():
     return render_template("index.html")
 
+
 @app.get("/api/status")
 def status():
     return jsonify({"model_loaded": _model is not None, "model_path": str(settings.MODEL_PATH)})
+
 
 @app.post("/api/model/load")
 def model_load():
@@ -33,16 +36,15 @@ def model_load():
     except Exception as exc:
         return jsonify({"ok": False, "error": f"{type(exc).__name__}: {exc}"}), 500
 
+
 @app.post("/api/model/unload")
 def model_unload():
     global _model
     _model = None
-    try:
-        import gc
-        gc.collect()
-    except Exception:
-        pass
+    import gc
+    gc.collect()
     return jsonify({"ok": True, "message": "Model unloaded."})
+
 
 @app.post("/api/generate")
 def generate_prompt():
@@ -70,25 +72,27 @@ def generate_prompt():
 
     options = {key: request.form.get(key, default) for key, default in {
         "style": "Natural cinematic", "mood": "As appropriate to prompt",
-        "camera": "Motivated camera movement", "lighting": "Cinematic natural lighting",
-        "audio": "Natural synchronized audio", "quality": "High detail"
+        "camera": "Motivated camera movement", "lighting": "Cinematic natural lighting"
     }.items()}
     try:
         result = create_prompt(_model, prompt, duration, temp_path, options)
         return jsonify({"ok": True, "result": {
-            "scene": result["scene"], "timeline": result["timeline"],
-            "negative": result["negative"]
+            "caption": result["caption"], "structured": result["raw"]
         }})
     except Exception as exc:
         return jsonify({"ok": False, "error": f"{type(exc).__name__}: {exc}"}), 500
     finally:
         if temp_path:
-            try: os.remove(temp_path)
-            except OSError: pass
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass
+
 
 @app.errorhandler(413)
 def too_large(_error):
     return jsonify({"ok": False, "error": "Image exceeds the 20 MB upload limit."}), 413
+
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=7860, debug=False, threaded=True)
