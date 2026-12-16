@@ -9,7 +9,7 @@ The generated prompt contains exactly two sections:
 1. **Scene Description** — the scene, subjects, visible appearance, setting, composition, lighting, visual style, and camera framing. With a reference image, visible facts are the source of truth.
 2. **Timestamped Sequence** — chronological action beats covering the exact requested duration.
 
-This is a Sulphur 2 prompt, not a LingBot caption and not a structured JSON conversion. There is no Negative Prompt section or negative-prompt field. Relevant dialogue and sound requests remain part of the scene/action prompt.
+This is a directly usable Sulphur 2 prompt, not a caption conversion or structured JSON output. There is no Negative Prompt section or negative-prompt field. Relevant dialogue and sound requests remain part of the scene/action prompt.
 
 ## Timestamp validation
 
