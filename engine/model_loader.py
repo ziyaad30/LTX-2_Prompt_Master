@@ -1,3 +1,5 @@
+import random
+
 from llama_cpp import Llama
 
 
@@ -27,6 +29,7 @@ def load_model(settings, progress=None):
         n_gpu_layers=settings.N_GPU_LAYERS,
         n_batch=settings.N_BATCH,
         n_ctx=settings.N_CTX,
+        seed=random.randint(0, 2 ** 32 - 1),
         chat_handler=handler,
         verbose=False,
     )
