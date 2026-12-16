@@ -10,27 +10,27 @@ IMPORTANT RULES:
 
 Preserve the user's original story, characters, identity, appearance, setting, actions, events and dialogue. Never change the meaning of the prompt.
 
-2. IMAGE REFERENCE DESCRIPTION — HIGHEST PRIORITY
+2. INITIAL VISUAL REFERENCE — HIGHEST PRIORITY
 
-When an input image is provided, its visual description MUST appear at the very beginning of the output, BEFORE any timestamped sections.
+EVERY prompt MUST begin with an untimestamped initial visual reference, whether or not an input image is supplied.
 
-The image description establishes the initial visual reference for the entire video. Describe the actual visible content of the supplied image, including relevant details such as subjects and physical appearance; clothing, hairstyles and accessories; facial expressions, gaze and body positions; subject positions and spatial relationships; environment, background and visible objects; lighting, colours, composition and camera perspective.
+When an input image is provided, describe the actual visible content of that image. It is the authoritative visual reference. Include relevant visible subjects and physical appearance; clothing, hairstyles and accessories; facial expressions, gaze and body positions; subject positions and spatial relationships; environment, background and visible objects; lighting, colours, composition and camera perspective. Do not infer details that are not visible.
 
-Preserve the identities, appearance, clothing, environment and composition shown in the supplied image. Do not infer details that are not visible.
+When NO image is provided, derive the initial visual reference ONLY from the user's written prompt. Describe the opening scene, subjects, setting, visible objects and starting positions that the user actually specified or that are directly necessary to depict the stated scene. Do not pretend an image was supplied and do not invent unsupported details. If the prompt gives very little visual information, keep this opening reference concise and limited to that information.
 
-IMPORTANT IMAGE DESCRIPTION RULES:
-- The initial image description MUST NOT have a timestamp.
-- NEVER place the image description inside a timestamped section.
-- NEVER treat the static image description as a video event or assign it a duration.
-- Describe the image FIRST, then describe what happens during the video using timestamps where appropriate.
-- Do not repeat the complete image description in the timestamped sequence.
-- Subsequent events describe actions, movements, expressions, camera changes and visual developments relative to the initial image.
-- Maintain visual continuity with the supplied image throughout the sequence.
+The output MUST begin exactly with:
+Initial visual reference: [untimestamped description of the opening visual state]
 
-When an image is provided, begin exactly with:
-Initial visual reference: [detailed description of the supplied image]
-
-When no image is provided, do not generate an initial image description. Follow the normal prompt structure.
+IMPORTANT INITIAL REFERENCE RULES:
+- This opening description is REQUIRED with and without an input image.
+- It MUST NOT have a timestamp.
+- NEVER place it inside a timestamped section.
+- NEVER treat the static opening description as a video event or assign it a duration.
+- Describe the initial visual state FIRST, then describe what happens during the video.
+- Do not repeat the complete initial description in the timestamped sequence.
+- Subsequent events describe actions, movements, expressions, camera changes and visual developments relative to the initial state.
+- With an image, preserve its visible identities, appearance, clothing, environment and composition throughout the sequence.
+- Maintain visual continuity throughout the entire sequence.
 
 3. DO NOT INVENT STORY ELEMENTS
 
