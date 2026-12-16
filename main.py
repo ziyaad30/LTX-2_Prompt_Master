@@ -66,7 +66,7 @@ def generate_prompt():
         suffix = Path(secure_filename(image.filename)).suffix.lower()
         if suffix not in ALLOWED:
             return jsonify({"ok": False, "error": "Unsupported image type."}), 400
-        fd, temp_path = tempfile.mkstemp(prefix="ltx_prompt_", suffix=suffix)
+        fd, temp_path = tempfile.mkstemp(prefix="sulphur2_prompt_", suffix=suffix)
         os.close(fd)
         image.save(temp_path)
 
@@ -76,9 +76,7 @@ def generate_prompt():
     }.items()}
     try:
         result = create_prompt(_model, prompt, duration, temp_path, options)
-        return jsonify({"ok": True, "result": {
-            "caption": result["caption"], "structured": result["raw"]
-        }})
+        return jsonify({"ok": True, "result": {"prompt": result["prompt"]}})
     except Exception as exc:
         return jsonify({"ok": False, "error": f"{type(exc).__name__}: {exc}"}), 500
     finally:
