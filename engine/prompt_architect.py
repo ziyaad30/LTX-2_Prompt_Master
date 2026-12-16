@@ -16,7 +16,7 @@ def _validate_output(output, duration, image_path):
         if not output.startswith("Initial visual reference:"):
             raise ValueError("With an image, output must begin with 'Initial visual reference:'.")
         first_stamp = re.search(r"\[\d{2}:\d{2}(?::\d{2})?\s+–", output)
-        first_line_end = output.find("\\n")
+        first_line_end = output.find("\n")
         if first_stamp and (first_line_end < 0 or first_stamp.start() < first_line_end):
             raise ValueError("Keep the untimestamped initial image description separate from video events.")
     elif output.startswith("Initial visual reference:"):
