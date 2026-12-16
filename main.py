@@ -51,13 +51,17 @@ def generate_prompt():
     if _model is None:
         return jsonify({"ok": False, "error": "Load the local model first."}), 409
     prompt = request.form.get("prompt", "").strip()
-    try:
-        duration = int(request.form.get("duration", "6"))
-    except ValueError:
-        return jsonify({"ok": False, "error": "Duration must be an integer."}), 400
+    raw_duration = request.form.get("duration", "").strip()
+    if raw_duration:
+        try:
+            duration = int(raw_duration)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Duration must be an integer."}), 400
+    else:
+        duration = None
     if not prompt:
         return jsonify({"ok": False, "error": "Enter a video idea first."}), 400
-    if duration < 1 or duration > 86400:
+    if duration is not None and (duration < 1 or duration > 86400):
         return jsonify({"ok": False, "error": "Duration must be between 1 and 86400 seconds."}), 400
 
     image = request.files.get("image")
