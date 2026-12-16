@@ -19,12 +19,28 @@ def unload_model():
     global _model
     model, _model = _model, None
     if model is not None:
+        # Llama.close() releases the text model/context, but multimodal
+        # handlers can own a separate mtmd/CLIP context through _exit_stack.
+        handler = getattr(model, "chat_handler", None)
         close = getattr(model, "close", None)
         if callable(close):
             try:
                 close()
             except Exception:
                 app.logger.exception("Error while closing Qwen-VL model")
+        exit_stack = getattr(handler, "_exit_stack", None)
+        if exit_stack is not None:
+            try:
+                exit_stack.close()
+            except Exception:
+                app.logger.exception("Error while closing Qwen-VL vision context")
+        # Break Python references so native vision allocations can be collected.
+        try:
+            model.chat_handler = None
+        except Exception:
+            pass
+        del handler
+        del model
     import gc
     gc.collect()
 
