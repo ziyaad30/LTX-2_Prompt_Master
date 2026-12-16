@@ -1,17 +1,19 @@
 # LTX-2 Prompt Master
 
-Standalone **Flask** application for producing Sulphur 2 / LingBot-compatible prompts using local Qwen3-VL inference through **llama-cpp-python**. No Ollama and no ComfyUI imports.
+Standalone **Flask** application for creating directly usable **Sulphur 2 prompts** with local Qwen3-VL inference through **llama-cpp-python**. No Ollama and no ComfyUI imports.
 
-## Sulphur 2 prompt workflow
+## Output format
 
-Generation is deliberately two-stage:
+The generated prompt contains exactly two sections:
 
-1. **Caption:** one cohesive English prose paragraph, under 1000 characters, with scene/subject details and chronological timestamped actions. Static scene elements remain untimestamped. Audio, music, and voiceover instructions are ignored.
-2. **Structured JSON:** preserves the caption verbatim and returns the requested duration, comprehensive scene/camera description, prominent elements with timestamped actions, and camera information.
+1. **Scene Description** — the scene, subjects, visible appearance, setting, composition, lighting, visual style, and camera framing. With a reference image, visible facts are the source of truth.
+2. **Timestamped Sequence** — chronological action beats covering the exact requested duration.
 
-There is no Negative Prompt output or negative-prompt field.
+This is a Sulphur 2 prompt, not a LingBot caption and not a structured JSON conversion. There is no Negative Prompt section or negative-prompt field. Relevant dialogue and sound requests remain part of the scene/action prompt.
 
-Timestamps use [MM:SS – MM:SS] below one hour and [HH:MM:SS – HH:MM:SS] at one hour or longer. The timeline starts at zero, has no gaps or overlaps, and ends exactly at the requested duration. Python validates the caption and JSON; invalid output is retried once and then rejected.
+## Timestamp validation
+
+Timestamps use [MM:SS – MM:SS] below one hour and [HH:MM:SS – HH:MM:SS] at one hour or longer. The sequence starts at zero, has no gaps or overlaps, and ends exactly at the requested duration. Python validates the generated sequence; invalid output is retried once and then rejected.
 
 ## Configuration
 
