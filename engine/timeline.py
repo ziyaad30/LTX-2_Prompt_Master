@@ -43,10 +43,10 @@ def validate_timeline(text: str, duration_seconds: int) -> list[Segment]:
         if end > duration_seconds: raise ValueError("Timeline exceeds requested duration.")
         segments.append(Segment(start, end, line))
     if not segments: raise ValueError("No timestamped sequence was generated.")
-    segments.sort(key=lambda x: x.start)
-    if segments[0].start != 0: raise ValueError("Timeline must begin at 00:00:00 / 00:00.")
+    if segments[0].start != 0: raise ValueError("Timeline must begin at zero.")
     for previous, current in zip(segments, segments[1:]):
-        if current.start < previous.end: raise ValueError("Timeline intervals overlap or are out of order.")
+        if current.start < previous.start: raise ValueError("Timeline intervals are out of chronological order.")
+        if current.start < previous.end: raise ValueError("Timeline intervals overlap.")
         if current.start != previous.end: raise ValueError("Timeline contains an unexplained gap.")
     if segments[-1].end != duration_seconds: raise ValueError("Timeline must cover the requested duration exactly.")
     return segments
