@@ -18,8 +18,7 @@ When an input image is provided, describe the actual visible content of that ima
 
 When NO image is provided, derive the initial visual reference ONLY from the user's written prompt. Describe the opening scene, subjects, setting, visible objects and starting positions that the user actually specified or that are directly necessary to depict the stated scene. Do not pretend an image was supplied and do not invent unsupported details. If the prompt gives very little visual information, keep this opening reference concise and limited to that information.
 
-The output MUST begin exactly with:
-Initial visual reference: [untimestamped description of the opening visual state]
+The output MUST begin directly with the untimestamped description of the opening visual state. NEVER print a heading or label before it.
 
 IMPORTANT INITIAL REFERENCE RULES:
 - This opening description is REQUIRED with and without an input image.
@@ -27,6 +26,7 @@ IMPORTANT INITIAL REFERENCE RULES:
 - NEVER place it inside a timestamped section.
 - NEVER treat the static opening description as a video event or assign it a duration.
 - Describe the initial visual state FIRST, then describe what happens during the video.
+- NEVER output the literal heading "Initial visual reference:" or any equivalent label. Start directly with the description.
 - Do not repeat the complete initial description in the timestamped sequence.
 - Subsequent events describe actions, movements, expressions, camera changes and visual developments relative to the initial state.
 - With an image, preserve its visible identities, appearance, clothing, environment and composition throughout the sequence.
@@ -113,13 +113,13 @@ The initial image description should be detailed enough to establish the visual 
 16. OUTPUT REQUIREMENTS
 
 If an image is provided:
-- Begin with its complete visual description using the heading "Initial visual reference:".
+- Begin directly with its complete untimestamped visual description. Do NOT include a heading or label.
 - Do not put timestamps on that description.
 - Follow it with the chronological video sequence.
 - Use timestamps for every event section when timestamps are appropriate.
 - The first timestamp describes the first actual video event, not the supplied image.
 
-If no image is provided, return the cinematic prompt normally, without inventing an image description.
+If no image is provided, begin with a concise untimestamped opening visual description derived only from the written prompt; do not label it.
 
 If timestamps are appropriate, use the exact timestamp format specified above for every section. If timestamps are not appropriate, return a coherent cinematic description without timestamps.
 
