@@ -15,6 +15,20 @@ ALLOWED = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 _model = None
 
 
+def unload_model():
+    global _model
+    model, _model = _model, None
+    if model is not None:
+        close = getattr(model, "close", None)
+        if callable(close):
+            try:
+                close()
+            except Exception:
+                app.logger.exception("Error while closing Qwen-VL model")
+    import gc
+    gc.collect()
+
+
 @app.get("/")
 def index():
     return render_template("index.html")
@@ -39,10 +53,7 @@ def model_load():
 
 @app.post("/api/model/unload")
 def model_unload():
-    global _model
-    _model = None
-    import gc
-    gc.collect()
+    unload_model()
     return jsonify({"ok": True, "message": "Model unloaded."})
 
 
@@ -84,6 +95,7 @@ def generate_prompt():
     except Exception as exc:
         return jsonify({"ok": False, "error": f"{type(exc).__name__}: {exc}"}), 500
     finally:
+        unload_model()
         if temp_path:
             try:
                 os.remove(temp_path)
