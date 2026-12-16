@@ -7,8 +7,8 @@ from engine.timeline import extract_timeline, validate_timeline
 def _validate_output(output, duration, image_path):
     if not output:
         raise ValueError("The model returned an empty prompt.")
-    if not output.startswith("Initial visual reference:"):
-        raise ValueError("Every prompt must begin with an untimestamped Initial visual reference.")
+    if output.lower().startswith("initial visual reference:"):
+        raise ValueError("Do not output an Initial visual reference heading; begin directly with the visual description.")
 
     first_stamp = re.search(r"\[\d{2}:\d{2}(?::\d{2})?\s+–", output)
     first_line_end = output.find("\n")
@@ -30,7 +30,7 @@ def create_prompt(llm, prompt, duration=None, image_path=None, options=None):
             if attempt == 0:
                 prompt = (
                     prompt + "\n\nCORRECTION REQUIRED: " + last_error
-                    + " The first untimestamped Initial visual reference is mandatory "
+                    + " Begin directly with the untimestamped opening visual description, without a heading. "
                     "whether or not an image was supplied. Do not add filler events."
                 )
     raise ValueError("LTX-2.3 prompt validation failed after one retry: " + str(last_error))
