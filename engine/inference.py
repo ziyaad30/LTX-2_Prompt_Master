@@ -3,7 +3,7 @@ import mimetypes
 from pathlib import Path
 
 from management import settings
-from prompts.system_prompt import SULPHUR2_PROMPT_SYSTEM
+from prompts.system_prompt import SYSTEM_PROMPT
 
 
 def _image_url(path: str) -> str:
@@ -12,25 +12,39 @@ def _image_url(path: str) -> str:
     return f"data:{mime};base64,{data}"
 
 
-def generate(llm, prompt: str, duration: int, image_path=None, options=None):
+def generate(llm, prompt: str, duration: int | None = None, image_path=None, options=None):
     options = options or {}
-    brief = f"""User's video idea:
-{prompt}
+    brief_parts = [f"User's original video idea (preserve its intent and exact dialogue):\n{prompt}"]
+    if duration is not None:
+        brief_parts.append(
+            f"User-specified video duration: {duration} seconds. This is a hard maximum. "
+            "Do not extend the timeline beyond it. The final event may finish earlier if the "
+            "described action naturally finishes earlier; do not invent filler."
+        )
 
-Exact requested duration: {duration} seconds.
-Visual style: {options.get('style', 'Natural cinematic')}
-Mood: {options.get('mood', 'As appropriate to the prompt')}
-Camera direction: {options.get('camera', 'Choose motivated camera movement')}
-Lighting: {options.get('lighting', 'Physically coherent cinematic lighting')}
+    direction = []
+    for key, label in (("style", "Visual style"), ("mood", "Mood"),
+                       ("camera", "Camera direction"), ("lighting", "Lighting")):
+        value = options.get(key)
+        if value and value not in {
+            "Natural cinematic", "As appropriate to the prompt",
+            "Motivated camera movement", "Cinematic natural lighting",
+        }:
+            direction.append(f"{label}: {value}")
+    if direction:
+        brief_parts.append("User-selected creative direction:\n" + "\n".join(direction))
 
-Write the directly usable Sulphur 2 prompt now. The Scene Description must come first, followed by the Timestamped Sequence. The sequence must cover exactly 0 to {duration} seconds."""
-    content = [{"type": "text", "text": brief}]
+    brief_parts.append(
+        "Follow the system instructions exactly. Return only the final generation prompt. "
+        "Do not force timestamps onto a single continuous action or static scene."
+    )
+    content = [{"type": "text", "text": "\n\n".join(brief_parts)}]
     if image_path:
         content.append({"type": "image_url", "image_url": {"url": _image_url(image_path)}})
 
     result = llm.create_chat_completion(
         messages=[
-            {"role": "system", "content": SULPHUR2_PROMPT_SYSTEM},
+            {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": content},
         ],
         max_tokens=settings.MAX_TOKENS,
