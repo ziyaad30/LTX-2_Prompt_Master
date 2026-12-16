@@ -1,18 +1,20 @@
 # LTX-2 Prompt Master
 
-Standalone desktop prompt architect for LTX-2, powered by local Qwen3-VL through **llama-cpp-python**. No Ollama and no ComfyUI imports.
+A standalone **Flask web application** for building cinematic LTX-2 prompts with local Qwen3-VL inference through **llama-cpp-python**. No Ollama and no ComfyUI imports.
 
 ## Features
-- PySide6 desktop interface with image preview and local model controls.
-- Qwen3-VL image + text prompting through the configured GGUF and mmproj.
+- Responsive browser interface served locally by Flask.
+- Optional image upload with preview and Qwen3-VL vision input.
 - Scene Description is always first. With an image it is grounded in visible details; without one it is derived from the user's text.
 - Timestamped sequence with strict duration, chronology, continuity, and formatting validation. Invalid output is regenerated once.
-- Separate scene, sequence, and negative-prompt tabs; copy individual sections or all output.
-- Style, mood, camera, lighting, audio, and quality presets.
+- Separate scene, sequence, and negative-prompt outputs with copy controls.
+- Creative direction presets for style, mood, camera, lighting, audio, and quality.
+- Local model load/unload controls.
 
 ## Configuration
 Model paths and inference settings are in `management/settings.py`. Supplied values are preserved:
-- Qwen3-VL-4B-Instruct-Q4_K_M.gguf and mmproj-Qwen3VL-4B-Instruct-F16.gguf
+- `Qwen3-VL-4B-Instruct-Q4_K_M.gguf`
+- `mmproj-Qwen3VL-4B-Instruct-F16.gguf`
 - GPU layers 20, batch 512, context 4096, max tokens 1200
 - Temperature 0.35, top-p 0.90, repeat penalty 1.05
 
@@ -24,7 +26,9 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-The installed llama-cpp-python build must expose `Qwen3VLChatHandler`. If unavailable, model loading reports a compatibility error; image requests are never silently downgraded to text-only.
+Open `http://127.0.0.1:7860`.
+
+The installed llama-cpp-python build must expose `Qwen3VLChatHandler` and support the configured mmproj. If it does not, model loading reports a compatibility error; image requests are never silently downgraded to text-only.
 
 Run timeline tests:
 
